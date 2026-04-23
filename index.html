@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Site Team Planning and Control</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      color: #222;
+    }
+    header {
+      background: #1f4e79;
+      color: #fff;
+      padding: 16px 24px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    h2, h3 { margin-top: 0; }
+    input, select, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      margin-bottom: 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      background: #1f4e79;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover { background: #163a5b; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background: #fff;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+      font-size: 14px;
+    }
+    th {
+      background: #eaf1f7;
+    }
+    .hidden { display: none; }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .small-btn {
+      width: auto;
+      padding: 10px 16px;
+    }
+    .status-box {
+      background: #eef5fb;
+      padding: 12px;
+      border-left: 4px solid #1f4e79;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+    .muted { color: #666; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>Site Team Planning and Control</header>
+
+  <div class="container">
+    <div id="loginSection" class="card">
+      <h2>Login</h2>
+      <p class="muted">Login with your Google account to access the dashboard.</p>
+      <button onclick="login()" class="small-btn">Login with Google</button>
+    </div>
+
+    <div id="dashboardSection" class="hidden">
+      <div class="card top-bar">
+        <div>
+          <h2 style="margin:0;">Dashboard</h2>
+          <div id="userInfo" class="muted"></div>
+        </div>
+        <button onclick="logout()" class="small-btn">Logout</button>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Add Work Order</h3>
+          <input type="text" id="woNumber" placeholder="Work Order Number" />
+          <input type="text" id="woVendor" placeholder="Vendor Name" />
+          <input type="text" id="woSite" placeholder="Site Name" />
+          <select id="woServiceType">
+            <option value="">Select Service Type</option>
+            <option>Ceiling</option>
+            <option>Panelling</option>
+            <option>Electrical</option>
+            <option>Flooring</option>
+            <option>Housekeeping</option>
+            <option>HVAC</option>
+          </select>
+          <input type="date" id="woDate" />
+          <textarea id="woRemarks" placeholder="Remarks"></textarea>
+          <button onclick="saveWorkOrder()">Save Work Order</button>
+        </div>
+
+        <div class="card">
+          <h3>Add Vendor Bill</h3>
+          <input type="text" id="billVendor" placeholder="Vendor Name" />
+          <input type="text" id="billSite" placeholder="Site Name" />
+          <select id="billType">
+            <option value="">Select Bill Type</option>
+            <option>Service Bill</option>
+            <option>Food Bill</option>
+            <option>Travelling Bill</option>
+            <option>Free Man Days</option>
+            <option>PF</option>
+            <option>ESIC</option>
+          </select>
+          <input type="number" id="billAmount" placeholder="Bill Amount" />
+          <input type="date" id="billDate" />
+          <select id="billStatus">
+            <option value="Pending">Pending</option>
+            <option value="Submitted">Submitted</option>
+            <option value="Approved">Approved</option>
+            <option value="Paid">Paid</option>
+          </select>
+          <button onclick="saveVendorBill()">Save Vendor Bill</button>
+        </div>
+
+        <div class="card">
+          <h3>Add Site Status</h3>
+          <input type="text" id="statusSite" placeholder="Site Name" />
+          <input type="text" id="statusEngineer" placeholder="Engineer Name" />
+          <select id="statusValue">
+            <option value="">Select Status</option>
+            <option>Running</option>
+            <option>Completed</option>
+            <option>Delayed</option>
+            <option>Idle</option>
+            <option>Material Pending</option>
+            <option>Client Front Pending</option>
+          </select>
+          <input type="number" id="idleDays" placeholder="Idle Days (if any)" />
+          <textarea id="statusRemarks" placeholder="Remarks / Delay Reason"></textarea>
+          <button onclick="saveSiteStatus()">Save Site Status</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Latest Site Status</h3>
+        <div id="statusList"></div>
+      </div>
+
+      <div class="card">
+        <h3>Work Orders</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>WO No.</th>
+              <th>Vendor</th>
+              <th>Site</th>
+              <th>Service Type</th>
+              <th>Date</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="workOrderTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Vendor Bills</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Vendor</th>
+              <th>Site</th>
+              <th>Bill Type</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="vendorBillTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, serverTimestamp, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =====================
+    // PASTE YOUR FIREBASE CONFIG HERE
+    // =====================
+   const firebaseConfig = {
+  apiKey: "AIza....",
+  authDomain: "your-project.firebaseapp.com",
+  projectId: "your-project-id",
+  storageBucket: "your-project.firebasestorage.app",
+  messagingSenderId: "123456789",
+  appId: "1:123456789:web:abcd1234"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    const loginSection = document.getElementById("loginSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+    const userInfo = document.getElementById("userInfo");
+
+    window.login = async function () {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (error) {
+        alert("Login failed: " + error.message);
+      }
+    };
+
+    window.logout = async function () {
+      await signOut(auth);
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginSection.classList.add("hidden");
+        dashboardSection.classList.remove("hidden");
+        userInfo.textContent = `Logged in as: ${user.displayName || "User"} (${user.email})`;
+        loadWorkOrders();
+        loadVendorBills();
+        loadSiteStatuses();
+      } else {
+        loginSection.classList.remove("hidden");
+        dashboardSection.classList.add("hidden");
+      }
+    });
+
+    window.saveWorkOrder = async function () {
+      const woNumber = document.getElementById("woNumber").value.trim();
+      const vendor = document.getElementById("woVendor").value.trim();
+      const site = document.getElementById("woSite").value.trim();
+      const serviceType = document.getElementById("woServiceType").value;
+      const date = document.getElementById("woDate").value;
+      const remarks = document.getElementById("woRemarks").value.trim();
+
+      if (!woNumber || !vendor || !site || !serviceType || !date) {
+        alert("Please fill all required Work Order fields.");
+        return;
+      }
+
+      await addDoc(collection(db, "workOrders"), {
+        woNumber, vendor, site, serviceType, date, remarks,
+        createdAt: serverTimestamp()
+      });
+
+      alert("Work Order saved successfully.");
+      document.getElementById("woNumber").value = "";
+      document.getElementById("woVendor").value = "";
+      document.getElementById("woSite").value = "";
+      document.getElementById("woServiceType").value = "";
+      document.getElementById("woDate").value = "";
+      document.getElementById("woRemarks").value = "";
+    };
+
+    window.saveVendorBill = async function () {
+      const vendor = document.getElementById("billVendor").value.trim();
+      const site = document.getElementById("billSite").value.trim();
+      const billType = document.getElementById("billType").value;
+      const amount = document.getElementById("billAmount").value;
+      const date = document.getElementById("billDate").value;
+      const status = document.getElementById("billStatus").value;
+
+      if (!vendor || !site || !billType || !amount || !date) {
+        alert("Please fill all required Vendor Bill fields.");
+        return;
+      }
+
+      await addDoc(collection(db, "vendorBills"), {
+        vendor, site, billType, amount: Number(amount), date, status,
+        createdAt: serverTimestamp()
+      });
+
+      alert("Vendor Bill saved successfully.");
+      document.getElementById("billVendor").value = "";
+      document.getElementById("billSite").value = "";
+      document.getElementById("billType").value = "";
+      document.getElementById("billAmount").value = "";
+      document.getElementById("billDate").value = "";
+      document.getElementById("billStatus").value = "Pending";
+    };
+
+    window.saveSiteStatus = async function () {
+      const site = document.getElementById("statusSite").value.trim();
+      const engineer = document.getElementById("statusEngineer").value.trim();
+      const status = document.getElementById("statusValue").value;
+      const idleDays = document.getElementById("idleDays").value;
+      const remarks = document.getElementById("statusRemarks").value.trim();
+
+      if (!site || !engineer || !status) {
+        alert("Please fill all required Site Status fields.");
+        return;
+      }
+
+      await addDoc(collection(db, "siteStatus"), {
+        site, engineer, status, idleDays: Number(idleDays || 0), remarks,
+        createdAt: serverTimestamp()
+      });
+
+      alert("Site Status saved successfully.");
+      document.getElementById("statusSite").value = "";
+      document.getElementById("statusEngineer").value = "";
+      document.getElementById("statusValue").value = "";
+      document.getElementById("idleDays").value = "";
+      document.getElementById("statusRemarks").value = "";
+    };
+
+    function loadWorkOrders() {
+      const tbody = document.getElementById("workOrderTableBody");
+      const q = query(collection(db, "workOrders"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        tbody.innerHTML = "";
+        snapshot.forEach((doc) => {
+          const d = doc.data();
+          tbody.innerHTML += `
+            <tr>
+              <td>${d.woNumber || ""}</td>
+              <td>${d.vendor || ""}</td>
+              <td>${d.site || ""}</td>
+              <td>${d.serviceType || ""}</td>
+              <td>${d.date || ""}</td>
+              <td>${d.remarks || ""}</td>
+            </tr>`;
+        });
+      });
+    }
+
+    function loadVendorBills() {
+      const tbody = document.getElementById("vendorBillTableBody");
+      const q = query(collection(db, "vendorBills"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        tbody.innerHTML = "";
+        snapshot.forEach((doc) => {
+          const d = doc.data();
+          tbody.innerHTML += `
+            <tr>
+              <td>${d.vendor || ""}</td>
+              <td>${d.site || ""}</td>
+              <td>${d.billType || ""}</td>
+              <td>${d.amount || 0}</td>
+              <td>${d.date || ""}</td>
+              <td>${d.status || ""}</td>
+            </tr>`;
+        });
+      });
+    }
+
+    function loadSiteStatuses() {
+      const statusList = document.getElementById("statusList");
+      const q = query(collection(db, "siteStatus"), orderBy("createdAt", "desc"));
+      onSnapshot(q, (snapshot) => {
+        statusList.innerHTML = "";
+        snapshot.forEach((doc) => {
+          const d = doc.data();
+          statusList.innerHTML += `
+            <div class="status-box">
+              <strong>${d.site || ""}</strong> | ${d.engineer || ""} | <b>${d.status || ""}</b><br>
+              Idle Days: ${d.idleDays || 0}<br>
+              Remarks: ${d.remarks || "-"}
+            </div>`;
+        });
+      });
+    }
+  </script>
+</body>
+</html>
